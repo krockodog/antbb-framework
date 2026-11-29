@@ -149,15 +149,15 @@ ADMIN_PW = "Extras-OSINT-Admin!1"
 @pytest.fixture
 def web(monkeypatch, tmp_path):
     pytest.importorskip("fastapi")
-    from antbb import totp, webauth
+    from antbb import webauth
     from antbb.store import Store
     monkeypatch.setenv("ANTBB_AUTH", "1")
     monkeypatch.setenv("ANTBB_ADMIN_USER", "mark")
     monkeypatch.setenv("ANTBB_ADMIN_PASSWORD", ADMIN_PW)
     monkeypatch.setenv("ANTBB_DATA", str(tmp_path))
     monkeypatch.delenv("ANTBB_HOSTED", raising=False)
-    monkeypatch.setenv("ANTBB_TOTP_KEY", "")
-    totp.reset_cache()
+    # Kein antbb.totp in diesem Repo; Login laeuft ueber webauth
+    # (wie in test_hosted / test_guest_role / test_bind_and_auth).
     webauth.reset_login_throttle()
     from antbb.web.app import app, svc
     prev = svc.store
@@ -166,7 +166,6 @@ def web(monkeypatch, tmp_path):
     yield app, svc
     svc.store.close()
     svc.store = prev
-    totp.reset_cache()
     webauth.reset_login_throttle()
 
 
